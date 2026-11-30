@@ -9,7 +9,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (see .env.example)}
       MAX_BODY_BYTES: ${MAX_BODY_BYTES:-65536}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${SIDEWATCH_PORT:-8000}:8000"
     volumes:
       - sidewatch-data:/app/data
     healthcheck:

@@ -82,15 +82,13 @@ python -m venv artifacts/packaging/venv
 
 Docker is optional. Its Dockerfile installs the pinned dependency snapshot and
 runs as the `sidewatch` user, with writable data and evidence directories. Compose
-publishes only `127.0.0.1:8000` and retains the SQLite database in `sidewatch-data`.
+publishes to `127.0.0.1:8000` by default and retains the SQLite database in `sidewatch-data`.
+Set `$env:SIDEWATCH_PORT = '8001'` in PowerShell before running Compose if port 8000 is occupied.
 
-Docker was unavailable on the verification machine. A Linux image build,
-container startup, volume ownership and container restart have **not been run**.
-Run these checks on a machine with Docker Desktop/Compose before claiming the
-Docker path is verified:
+Run these checks on a machine with Docker Desktop and Compose to verify the deployment:
 
 ```powershell
-python -m scripts.init_env
+python scripts/init_env.py
 docker compose config --quiet
 docker compose up --build -d --wait
 docker compose exec app python -m scripts.seed_admin --username admin

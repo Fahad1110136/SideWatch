@@ -188,12 +188,12 @@ This writes a `.env` with a generated secret, and never overwrites an existing o
 ## 🐳 Docker (optional)
 
 ```powershell
-python -m scripts.init_env
+python scripts/init_env.py
 docker compose up --build -d --wait
 docker compose exec app python -m scripts.seed_admin --username admin
 ```
 
-The container publishes only `127.0.0.1:8000` and keeps its database in a named volume. ⚠️ The Docker path is provided but **has not been verified** on the project's test machine; see [`PACKAGING.md`](PACKAGING.md#docker-path) for the full checklist.
+Open <http://127.0.0.1:8000/>. The container binds to localhost and keeps its database in a named volume. If port 8000 is occupied, set `$env:SIDEWATCH_PORT = '8001'` before running Compose in PowerShell and open <http://127.0.0.1:8001/>. See [PACKAGING.md](PACKAGING.md#docker-path) for the verification checklist.
 
 ---
 
@@ -343,7 +343,7 @@ Errors use stable codes (for example `ACCESS_DENIED`, `CSRF_FAILED`) and never e
 - **A clean result is not proof.** A "no leak detected" verdict means none was found at this sample size and noise level, never that the code is constant-time. Keep using a vetted constant-time comparison.
 - **Timing is noisy.** Background load, small samples and multiple comparisons can cause misses or false alerts. A seed reproduces the schedule and injected jitter, not wall-clock timing.
 - A report digest detects accidental edits, but it is not a signature.
-- The Docker path is unverified, and no new interactive browser or accessibility rehearsal was run as part of the automated QA.
+- No new interactive browser or accessibility rehearsal was run as part of the automated QA.
 - Passing tests are not a complete security certification.
 
 ---
