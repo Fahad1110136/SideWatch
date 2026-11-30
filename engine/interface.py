@@ -131,27 +131,25 @@ def _statistics(
 
     confidence_level = float(thresholds["ci_level"])
     standard_error = std_difference / math.sqrt(len(differences))
-    critical_value = float(stats.t.ppf((1 + confidence_level) / 2, len(differences) - 1))
+    tail_probability = (1 - confidence_level) / 2
+    critical_value = float(stats.t.isf(tail_probability, len(differences) - 1))
     ci_low = mean_difference - critical_value * standard_error
     ci_high = mean_difference + critical_value * standard_error
 
-    significant_difference = p_value < float(thresholds["alpha"]) and (
-        ci_low > 0 or ci_high < 0
-    )
-    if significant_difference and abs(effect_size) >= float(thresholds["min_effect_size"]):
+    significant = p_value < float(thresholds["alpha"])
+    interval_contains_zero = ci_low <= 0 <= ci_high
+    effect_magnitude = abs(effect_size)
+    minimum_effect = float(thresholds["min_effect_size"])
+    if significant and not interval_contains_zero and effect_magnitude >= minimum_effect:
         decision = "leak_detected"
         severity = (
             "high"
-            if abs(effect_size) >= 0.8
+            if effect_magnitude >= 0.8
             else "medium"
-            if abs(effect_size) >= 0.5
+            if effect_magnitude >= 0.5
             else "low"
         )
-    elif (
-        p_value >= float(thresholds["alpha"])
-        and ci_low <= 0 <= ci_high
-        and abs(effect_size) <= float(thresholds["min_effect_size"])
-    ):
+    elif not significant and interval_contains_zero and effect_magnitude <= minimum_effect:
         decision = "no_leak_detected"
         severity = "info"
     else:

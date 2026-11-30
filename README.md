@@ -197,6 +197,15 @@ Open <http://127.0.0.1:8000/>. The container binds to localhost and keeps its da
 
 ---
 
+### Verify password hashing and engine verdicts
+
+After building the image, run these checks from the project root. The tests use sample passwords and fixed timing data.
+
+```powershell
+docker compose run --rm --no-deps app python -m pytest -q backend/tests/test_security.py
+docker compose run --rm --no-deps app python -m pytest -q backend/tests/test_engine.py -k statistical_decision
+```
+
 ## 🖥️ Using the app
 
 ### 👥 Roles

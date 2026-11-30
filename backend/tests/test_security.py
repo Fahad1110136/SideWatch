@@ -14,6 +14,10 @@ def test_wrong_password_rejected():
     assert not verify_password(hash_password("CorrectHorse123"), "wrong")
 
 
+def test_invalid_unicode_password_is_rejected():
+    assert not verify_password(hash_password("CorrectHorse123"), "\ud800")
+
+
 def test_same_password_gives_different_hashes():
     assert hash_password("CorrectHorse123") != hash_password("CorrectHorse123")
 
