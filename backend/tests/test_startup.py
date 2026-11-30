@@ -12,12 +12,15 @@ from backend.app.services import session_service as ss
 STRONG = "k" * 48
 
 
-def test_production_refuses_placeholder_key():
+@pytest.mark.parametrize("secret_key", [
+    "change-me",
+    "change-me-to-a-long-random-string",
+    "  REPLACE-WITH-A-LONG-RANDOM-STRING  ",
+    " " * 48,
+])
+def test_production_refuses_unusable_key(secret_key):
     with pytest.raises(RuntimeError):
-        enforce_secure_settings(Settings(app_env="production", secret_key="change-me"))
-    with pytest.raises(RuntimeError):
-        enforce_secure_settings(
-            Settings(app_env="production", secret_key="change-me-to-a-long-random-string"))
+        enforce_secure_settings(Settings(app_env="production", secret_key=secret_key))
 
 
 def test_production_refuses_short_key_without_leaking_it():
