@@ -39,9 +39,11 @@ const smooth = () => (reduced() ? "auto" : "smooth");
 
 /** Marks the chapter nearest the middle of the screen as active and reports it. Stops once the page is gone. */
 function storyScroll(root, story, chapters, onStep, onProgress) {
-  let cur = -1, queued = false;
+  let cur = -1, queued = false, seen = false;
   const tick = () => {
-    if (!root.isConnected) { window.removeEventListener("scroll", tick); window.removeEventListener("resize", tick); return; }
+    // The page is built before it is put on screen, so only stop listening once it has been there and left.
+    if (!root.isConnected) { if (seen) { window.removeEventListener("scroll", tick); window.removeEventListener("resize", tick); } return; }
+    seen = true;
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
@@ -56,7 +58,7 @@ function storyScroll(root, story, chapters, onStep, onProgress) {
   };
   window.addEventListener("scroll", tick, { passive: true });
   window.addEventListener("resize", tick);
-  tick();
+  requestAnimationFrame(tick);
 }
 
 export async function homePage({ user }) {
